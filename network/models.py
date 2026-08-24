@@ -15,3 +15,19 @@ class Post(models.Model):
     def __str__(self):
         return f"{self.user.username}: '{self.content}' on {self.created_at.date()} at {self.created_at.time()}"
 
+
+class Follow(models.Model):
+    follower = models.ForeignKey(User, on_delete=models.CASCADE, related_name="following")
+    following = models.ForeignKey(User, on_delete=models.CASCADE, related_name="follower")
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["follower", "following"],
+                name="unique_follower_following"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.follower.username} follow {self.following.username}"
+        

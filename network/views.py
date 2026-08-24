@@ -6,7 +6,7 @@ from django.urls import reverse
 from django.contrib.auth.decorators import login_required
 
 
-from .models import User, Post
+from .models import User, Post, Follow
 
 
 def index(request):
@@ -84,3 +84,18 @@ def show_post(request):
     return render(request, "network/index.html", {
         "posts": posts
     })
+
+
+def show_profile(request, user_id):
+    user_profile = User.objects.get(pk=user_id)
+    following = user_profile.following.count()
+    follower = user_profile.follower.count()
+    posts = Post.objects.filter(user=user_profile).order_by("-created_at")
+
+    return render(request, "network/index.html", {
+        "username": user_profile.username,
+        "following": following,
+        "follower": follower,
+        "posts": posts
+    })
+    

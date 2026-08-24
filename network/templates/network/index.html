@@ -1,22 +1,35 @@
 {% extends "network/layout.html" %}
 
 {% block body %}
-    <h2>All Posts</h2>
-    <form class="new-post" action="{% url 'new_post' %}" method="post">
-        {% csrf_token %}
-        <h5>New Post</h5>
-        <textarea name="content" placeholder="What's in your mood today?"></textarea>
-        <button class="post-button">Post</button>
-    </form>
+    {% if username %}
 
-    {% if posts %}
-        {% for post in posts %}
-            <div class="show-post">
-                <h5>{{ post.user.username }}</h5>
-                <p>{{ post.content }}</p>
-                <p class="post-timing">{{ post.created_at }}</p>
-                <button>Like</button> {{ post.likes }}
-            </div>
-        {% endfor %}
+        <div class="show-post">
+            <h4>{{ username }}</h4>
+            <h6>Follower: {{ follower }}</h6>
+            <h6>Following: {{ following }}</h6>
+            <button>Follow</button>
+        </div>
+
+    {% else %}
+
+        <h2>All Posts</h2>
+        <form class="new-post" action="{% url 'new_post' %}" method="post">
+            {% csrf_token %}
+            <h5>New Post</h5>
+            <textarea name="content" placeholder="What's in your mood today?"></textarea>
+            <button class="post-button">Post</button>
+        </form>
+
     {% endif %}
+
+
+    {% for post in posts %}
+        <div class="show-post">
+            <a href="{% url 'show_profile' post.user.id %}"><h5>{{ post.user.username }}</h5></a>
+            <p>{{ post.content }}</p>
+            <p class="post-timing">{{ post.created_at }}</p>
+            <button>Like</button> {{ post.likes }}
+        </div>
+    {% endfor %}
+  
 {% endblock %}
