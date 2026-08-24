@@ -1,4 +1,4 @@
-.new-post {
+.new-post, .show-post {
     margin: 8px;
     padding: 12px;
     border-width: 2px;
@@ -23,4 +23,9 @@ textarea {
     color: white;
     border: none;
     border-radius: 2px;
+}
+
+.post-timing {
+    font-size: 15px;
+    color: rgb(107, 107, 107);
 }
