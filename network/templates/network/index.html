@@ -7,7 +7,13 @@
             <h4>{{ username }}</h4>
             <h6>Follower: {{ follower }}</h6>
             <h6>Following: {{ following }}</h6>
-            <button>Follow</button>
+            {% if user.is_authenticated and username != user.username %}
+                {% if not followed %}    
+                    <button>Follow</button>
+                {% else %}
+                    <button>Unfollow</button>
+                {% endif %}
+            {% endif %}  
         </div>
 
     {% else %}
@@ -28,7 +34,14 @@
             <a href="{% url 'show_profile' post.user.id %}"><h5>{{ post.user.username }}</h5></a>
             <p>{{ post.content }}</p>
             <p class="post-timing">{{ post.created_at }}</p>
-            <button>Like</button> {{ post.likes }}
+            <h6>Likes: {{ post.likes }}</h6>
+            {% if user.is_authenticated %}
+                {% if not post.is_liked %}    
+                    <button>Like</button>
+                {% else %}
+                    <button>Unlike</button>
+                {% endif %}
+            {% endif %} 
         </div>
     {% endfor %}
   

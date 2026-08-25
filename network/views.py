@@ -1,12 +1,13 @@
 from django.contrib.auth import authenticate, login, logout
 from django.db import IntegrityError
-from django.http import HttpResponse, HttpResponseRedirect
+from django.http import HttpResponse, HttpResponseRedirect, JsonResponse
 from django.shortcuts import render, redirect
 from django.urls import reverse
 from django.contrib.auth.decorators import login_required
+from django.db.models import Count, Exists, OuterRef
 
 
-from .models import User, Post, Follow
+from .models import User, Post, Follow, Likes
 
 
 def index(request):
@@ -80,7 +81,17 @@ def new_post(request):
 
 
 def show_post(request):
-    posts = Post.objects.all().order_by("-created_at")
+    posts = Post.objects.all().order_by("-created_at").annotate(likes = Count("liked_by"))
+
+    posts = posts.annotate(
+        is_liked=Exists(
+            Likes.objects.filter(
+                person=request.user,
+                post=OuterRef("pk")
+            )
+        )
+    )
+
     return render(request, "network/index.html", {
         "posts": posts
     })
@@ -90,12 +101,134 @@ def show_profile(request, user_id):
     user_profile = User.objects.get(pk=user_id)
     following = user_profile.following.count()
     follower = user_profile.follower.count()
-    posts = Post.objects.filter(user=user_profile).order_by("-created_at")
+    posts = Post.objects.filter(user=user_profile).order_by("-created_at").annotate(likes = Count("liked_by"))
+    followed = False
+
+    if request.user.is_authenticated:
+        if Follow.objects.filter(follower=request.user, following=user_profile).exists():
+            followed = True
+
+        posts = posts.annotate(
+            is_liked=Exists(
+                Likes.objects.filter(
+                    person=request.user,
+                    post=OuterRef("pk")
+                )
+            )
+        )
 
     return render(request, "network/index.html", {
         "username": user_profile.username,
         "following": following,
         "follower": follower,
-        "posts": posts
+        "posts": posts,
+        "followed": followed
     })
-    
+
+
+
+
+
+
+# API
+def follow(request, user_id):
+    if request.method == "PUT":
+        follower = request.user
+
+        try:
+            following = User.objects.get(pk=user_id)
+        except User.DoesNotExist:
+            return JsonResponse({
+                "error": "Username does not exist."
+            }, status=404)
+        
+        if Follow.objects.filter(follower=follower, following=following).exists():
+            return JsonResponse({
+                "error": "Already follwing this Username"
+            }, status=400)
+
+        Follow.objects.create(follower=follower, following=following)
+        return JsonResponse(status=204)
+
+    return JsonResponse({
+        "error": "PUT method is required."
+    }, status=405)
+
+
+def unfollow(request, user_id):
+    if request.method == "PUT":
+        follower = request.user
+
+        try:
+            following = User.objects.get(pk=user_id)
+        except User.DoesNotExist:
+            return JsonResponse({
+                "error": "Username not found."
+            }, status=404)
+
+        try:
+            followed = Follow.objects.get(follower=follower, following=following)
+        except Follow.DoesNotExist:
+            return JsonResponse({
+                "error": "This username is not followed."
+            }, status=404)
+
+
+        followed.delete()
+        return JsonResponse(status=204)
+
+    return JsonResponse({
+        "error": "PUT request is requred."
+    }, status=405)
+
+
+def like(request, post_id):
+    if request.method == "PUT":
+        person = request.user
+
+        try:
+            post = Post.objects.get(pk=post_id)
+        except Post.DoesNotExist:
+            return JsonResponse({
+                "error": "Post not found."
+            }, status=404)
+        
+        if Likes.objects.filter(person=person, post=post).exists():
+            return JsonResponse({
+                "error": "Post is already Liked."
+            }, status=400)
+
+        Likes.objects.create(person=person, post=post)
+        return HttpResponse(status=204)        
+
+    return JsonResponse({
+        "error": "PUT request is required."
+    }, status=405)
+
+
+def unlike(request, post_id):
+    if request.method == "PUT":
+        person = request.user
+
+        try:
+            post = Post.objects.get(pk=post_id)
+        except Post.DoesNotExist:
+            return JsonResponse({
+                "error": "Post not found."
+            }, status=404)
+
+        try:
+            liked = Likes.objects.get(person=person, post=post)
+        except Likes.DoesNotExist:
+            return JsonResponse({
+                "error": "Like does not exit for this Post."
+            }, status=404)
+
+
+        liked.delete()
+        return JsonResponse(status=204)
+
+    return JsonResponse({
+        "error": "PUT request is requred."
+    }, status=405)
+

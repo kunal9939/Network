@@ -12,4 +12,11 @@ urlpatterns = [
     path("show_post", views.show_post, name="show_post"),
     path("show_profile<int:user_id>", views.show_profile, name="show_profile"),
 
+
+    # API routes
+    path("follow<int:user_id>", views.follow, name="follow"),
+    path("unfollow<int:user_id>", views.unfollow, name="like"),
+    path("like<int:post_id>", views.like, name="like"),
+    path("unlike<int:post_id>", views.unlike, name="unlike")
+
 ]
