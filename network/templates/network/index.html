@@ -1,17 +1,29 @@
 {% extends "network/layout.html" %}
 
 {% block body %}
-    {% if username %}
+    {% if user_profile %}
 
         <div class="show-post">
-            <h4>{{ username }}</h4>
-            <h6>Follower: {{ follower }}</h6>
-            <h6>Following: {{ following }}</h6>
-            {% if user.is_authenticated and username != user.username %}
+            <h4>{{ user_profile.username }}</h4>
+            <h6>Follower: <span id="follower">{{ follower }}</span></h6>
+            <h6>Following: <span id="following">{{ following }}</span></h6>
+            {% if user.is_authenticated and user_profile.username != user.username %}
                 {% if not followed %}    
-                    <button>Follow</button>
+                    <button 
+                        id="follow" 
+                        class="btn btn-outline-primary"
+                        data-user-id = "{{ user_profile.id }}"
+                        >
+                        Follow
+                    </button>
                 {% else %}
-                    <button>Unfollow</button>
+                    <button 
+                        id="unfollow" 
+                        class="btn btn-primary"
+                        data-user-id = "{{ user_profile.id }}"
+                        >
+                        Unfollow
+                    </button>
                 {% endif %}
             {% endif %}  
         </div>
@@ -23,7 +35,7 @@
             {% csrf_token %}
             <h5>New Post</h5>
             <textarea name="content" placeholder="What's in your mood today?"></textarea>
-            <button class="post-button">Post</button>
+            <button class="btn btn-primary">Post</button>
         </form>
 
     {% endif %}
@@ -32,16 +44,33 @@
     {% for post in posts %}
         <div class="show-post">
             <a href="{% url 'show_profile' post.user.id %}"><h5>{{ post.user.username }}</h5></a>
-            <p>{{ post.content }}</p>
+            <p class="post-content">{{ post.content }}</p>
             <p class="post-timing">{{ post.created_at }}</p>
-            <h6>Likes: {{ post.likes }}</h6>
+
             {% if user.is_authenticated %}
                 {% if not post.is_liked %}    
-                    <button>Like</button>
+                    <button 
+                        id="like" 
+                        class="like-button btn btn-outline-danger"
+                        data-user-id = "{{ post.user.id }}"
+                        >
+                        <p class="heart">&#9825;</p>
+                    </button>
                 {% else %}
-                    <button>Unlike</button>
+                    <button 
+                        id="unlike" 
+                        class="like-button btn btn-danger"
+                        data-user-id = "{{ post.user.id }}"
+                        >
+                        <p class="heart">&#9825;</p>
+                    </button>
                 {% endif %}
+
+            {% else %}
+                <p class="likes-text">Likes: </p>
             {% endif %} 
+
+            <p class="likes-count">{{ post.likes }}</p>
         </div>
     {% endfor %}
   

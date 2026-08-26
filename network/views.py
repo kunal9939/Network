@@ -4,6 +4,8 @@ from django.http import HttpResponse, HttpResponseRedirect, JsonResponse
 from django.shortcuts import render, redirect
 from django.urls import reverse
 from django.contrib.auth.decorators import login_required
+from django.views.decorators.csrf import csrf_exempt
+
 from django.db.models import Count, Exists, OuterRef
 
 
@@ -83,14 +85,15 @@ def new_post(request):
 def show_post(request):
     posts = Post.objects.all().order_by("-created_at").annotate(likes = Count("liked_by"))
 
-    posts = posts.annotate(
-        is_liked=Exists(
-            Likes.objects.filter(
-                person=request.user,
-                post=OuterRef("pk")
+    if request.user.is_authenticated:
+        posts = posts.annotate(
+            is_liked=Exists(
+                Likes.objects.filter(
+                    person=request.user,
+                    post=OuterRef("pk")
+                )
             )
         )
-    )
 
     return render(request, "network/index.html", {
         "posts": posts
@@ -118,7 +121,7 @@ def show_profile(request, user_id):
         )
 
     return render(request, "network/index.html", {
-        "username": user_profile.username,
+        "user_profile": user_profile,
         "following": following,
         "follower": follower,
         "posts": posts,
@@ -131,6 +134,7 @@ def show_profile(request, user_id):
 
 
 # API
+@csrf_exempt
 def follow(request, user_id):
     if request.method == "PUT":
         follower = request.user
@@ -148,13 +152,14 @@ def follow(request, user_id):
             }, status=400)
 
         Follow.objects.create(follower=follower, following=following)
-        return JsonResponse(status=204)
+        return HttpResponse(status=204)
 
     return JsonResponse({
         "error": "PUT method is required."
     }, status=405)
 
 
+@csrf_exempt
 def unfollow(request, user_id):
     if request.method == "PUT":
         follower = request.user
@@ -175,13 +180,14 @@ def unfollow(request, user_id):
 
 
         followed.delete()
-        return JsonResponse(status=204)
+        return HttpResponse(status=204)
 
     return JsonResponse({
         "error": "PUT request is requred."
     }, status=405)
 
 
+@csrf_exempt
 def like(request, post_id):
     if request.method == "PUT":
         person = request.user
@@ -206,6 +212,7 @@ def like(request, post_id):
     }, status=405)
 
 
+@csrf_exempt
 def unlike(request, post_id):
     if request.method == "PUT":
         person = request.user
@@ -226,7 +233,7 @@ def unlike(request, post_id):
 
 
         liked.delete()
-        return JsonResponse(status=204)
+        return HttpResponse(status=204)
 
     return JsonResponse({
         "error": "PUT request is requred."
