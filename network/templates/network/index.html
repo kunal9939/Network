@@ -50,17 +50,17 @@
             {% if user.is_authenticated %}
                 {% if not post.is_liked %}    
                     <button 
-                        id="like" 
+                        id="like{{ post.id }}" 
                         class="like-button btn btn-outline-danger"
-                        data-user-id = "{{ post.user.id }}"
+                        data-post-id = "{{ post.id }}"
                         >
                         <p class="heart">&#9825;</p>
                     </button>
                 {% else %}
                     <button 
-                        id="unlike" 
-                        class="like-button btn btn-danger"
-                        data-user-id = "{{ post.user.id }}"
+                        id="unlike{{ post.id }}" 
+                        class="unlike-button btn btn-danger"
+                        data-post-id = "{{ post.id }}"
                         >
                         <p class="heart">&#9825;</p>
                     </button>
@@ -70,7 +70,7 @@
                 <p class="likes-text">Likes: </p>
             {% endif %} 
 
-            <p class="likes-count">{{ post.likes }}</p>
+            <p class="likes-count" id="likes-count{{ post.id }}">{{ post.likes }}</p>
         </div>
     {% endfor %}
   

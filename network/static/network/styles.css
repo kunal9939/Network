@@ -26,7 +26,7 @@ textarea {
     color: rgb(107, 107, 107);
 }
 
-.like-button {
+.like-button, .unlike-button {
     margin-top: 3px;
     padding: 0px 10px;
 }

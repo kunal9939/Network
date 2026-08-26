@@ -3,14 +3,41 @@ document.addEventListener('DOMContentLoaded', function() {
     const followButton = document.querySelector('#follow');
     if (followButton) {
         followButton.addEventListener('click', follow);
-    }
+    };
 
     const unfollowButton = document.querySelector('#unfollow');
     if (unfollowButton) {
         unfollowButton.addEventListener('click', unfollow);
-    }
+    };
+
+    const likeButtons = document.querySelectorAll('.like-button');
+    likeButtons.forEach(button => {
+        button.addEventListener('click', handleLike);
+    });
+
+    const unlikeButtons = document.querySelectorAll('.unlike-button');
+    unlikeButtons.forEach(button => {
+        button.addEventListener('click', handleUnlike);
+    });
 
 });
+
+
+// Because we have to create two anonymous functions which will never be equal
+// Wheareas a reference function will be same.
+function handleLike(event) {
+    const postId = event.currentTarget.dataset.postId;
+    like(postId);
+}
+
+function handleUnlike(event) {
+    const postId = event.currentTarget.dataset.postId;
+    unlike(postId);
+}
+
+
+
+// Calling the APIs to update the followers and likes
 
 function follow() {
     console.log("Follow function called");
@@ -63,4 +90,54 @@ function unfollow() {
             console.log(response)
         }
     });
+}
+
+
+function like(postId) {
+    console.log("Like function is called.")
+    
+    fetch(`/like/${postId}`, {
+        method: 'PUT'
+    })
+    .then(response => {
+        if (response.ok) {
+            const likeButton = document.querySelector(`#like${postId}`);
+            likeButton.id = `unlike${postId}`
+            likeButton.className = "unlike-button btn btn-danger"
+
+            likeButton.removeEventListener('click', handleLike);
+            likeButton.addEventListener('click', handleUnlike);
+
+            const likeCount = document.querySelector(`#likes-count${postId}`);
+            likeCount.innerHTML = Number(likeCount.innerHTML) + 1;
+        }
+        else {
+            console.log(response)
+        }
+    })
+}
+
+
+function unlike(postId) {
+    console.log("Unlike function is called.")
+
+    fetch(`/unlike/${postId}`, {
+        method: 'PUT'
+    })
+    .then(response => {
+        if (response.ok) {
+            const unlikeButton = document.querySelector(`#unlike${postId}`);
+            unlikeButton.id = `like${postId}`
+            unlikeButton.className = "like-button btn btn-outline-danger"
+
+            unlikeButton.removeEventListener('click', handleUnlike);
+            unlikeButton.addEventListener('click', handleLike);
+
+            const likeCount = document.querySelector(`#likes-count${postId}`);
+            likeCount.innerHTML = Number(likeCount.innerHTML) - 1;
+        }
+        else {
+            console.log(response)
+        }
+    })
 }
