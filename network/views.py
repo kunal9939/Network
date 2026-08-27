@@ -130,8 +130,37 @@ def show_profile(request, user_id):
     })
 
 
+def following(request):
+    # Don't understand 1
+    # So it gives us the IDs of all users the current user follows.
+    # flat=True removes the braces around the user IDs
+    followedUser = request.user.following.values_list(
+        "following", flat=True
+    )
 
+    # Don't understand 2
+    # Give me all posts where the post's user in followedUser.
+    posts = Post.objects.filter(
+        user__in = followedUser
+    ).order_by("-created_at")
 
+    posts = posts.annotate(likes=Count("liked_by"))
+
+    # Don't understand 3
+    # Is there a Like object where the person is the current user and the post is the current post?
+    posts = posts.annotate(
+        is_liked=Exists(
+            Likes.objects.filter(
+                person=request.user,
+                post=OuterRef("pk")
+            )
+        )
+    )
+
+    return render(request, "network/index.html", {
+        "posts": posts,
+        "following_page": True
+    })
 
 
 # API

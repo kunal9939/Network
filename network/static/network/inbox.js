@@ -20,21 +20,6 @@ document.addEventListener('DOMContentLoaded', function() {
         button.addEventListener('click', handleUnlike);
     });
 
-    // // Selecting all the edit-post-area and edit-post-button 
-    // const editAreas = document.querySelectorAll('.edit-post-area');
-    // const editPostButtons = document.querySelectorAll('.edit-post-button');
-    
-    // // Disabling every edit-post-area
-    // editAreas.forEach(area => {
-    //     area.style.display = "none";
-    // });
-
-    // // Disabling evey edit-post-button 
-    // editPostButtons.forEach(button => {
-    //     button.style.display = "none";
-    // });
-
-
     const editButtons = document.querySelectorAll('.edit-post');
     editButtons.forEach(button => {
         button.addEventListener('click', () => {
@@ -80,6 +65,7 @@ function follow() {
 
             const follower = document.querySelector('#follower');
             follower.innerHTML = Number(follower.innerHTML) + 1;
+
         }
         else {
             console.log(response)
@@ -224,6 +210,8 @@ function editPost(postId) {
                 if (postUnlikeButton) {
                     postUnlikeButton.style.display = "inline";
                 }
+
+                alert("Post Edited!!")
             }
         })
     })

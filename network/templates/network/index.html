@@ -4,7 +4,7 @@
     {% if user_profile %}
 
         <div class="show-post">
-            <h4>{{ user_profile.username }}</h4>
+            <h3>{{ user_profile.username }}</h3>
             <h6>Follower: <span id="follower">{{ follower }}</span></h6>
             <h6>Following: <span id="following">{{ following }}</span></h6>
             {% if user.is_authenticated and user_profile.username != user.username %}
@@ -30,14 +30,20 @@
 
     {% elif user.is_authenticated %}
 
-        <h2>All Posts</h2>
+        
+        {% if following_page %}
+            <h3 class="heading">Following</h3>
+        {% else %}
+            <h3 class="heading">Home</h3>
+        {% endif %}
+        
         <form class="new-post" action="{% url 'new_post' %}" method="post">
             {% csrf_token %}
             <h5>New Post</h5>
             <textarea name="content" placeholder="What's in your mood today?"></textarea>
             <button class="btn btn-primary">Post</button>
         </form>
-
+        
     {% endif %}
 
 
@@ -53,8 +59,6 @@
                     >
                     Edit
                 </p>
-                <!-- <textarea id="edit-post-area{{ post.id }}" class="edit-post-area"></textarea> -->
-                <!-- <button id="edit-post-button{{ post.id }}" class="edit-post-button btn btn-primary">Post</button> -->
             {% endif %}
 
             <p class="post-content" id="post-content{{ post.id }}">{{ post.content }}</p>
