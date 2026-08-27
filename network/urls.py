@@ -17,6 +17,7 @@ urlpatterns = [
     path("follow/<int:user_id>", views.follow, name="follow"),
     path("unfollow/<int:user_id>", views.unfollow, name="like"),
     path("like/<int:post_id>", views.like, name="like"),
-    path("unlike/<int:post_id>", views.unlike, name="unlike")
+    path("unlike/<int:post_id>", views.unlike, name="unlike"),
+    path("edit/<int:post_id>", views.edit, name="edit"),
 
 ]

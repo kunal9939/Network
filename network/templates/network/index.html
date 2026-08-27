@@ -28,7 +28,7 @@
             {% endif %}  
         </div>
 
-    {% else %}
+    {% elif user.is_authenticated %}
 
         <h2>All Posts</h2>
         <form class="new-post" action="{% url 'new_post' %}" method="post">
@@ -44,8 +44,21 @@
     {% for post in posts %}
         <div class="show-post">
             <a href="{% url 'show_profile' post.user.id %}"><h5>{{ post.user.username }}</h5></a>
-            <p class="post-content">{{ post.content }}</p>
-            <p class="post-timing">{{ post.created_at }}</p>
+            
+            {% if post.user.username == user.username %}
+                <p 
+                    class="edit-post" 
+                    id="edit-post{{ post.id }}"
+                    data-post-id = "{{ post.id }}"
+                    >
+                    Edit
+                </p>
+                <!-- <textarea id="edit-post-area{{ post.id }}" class="edit-post-area"></textarea> -->
+                <!-- <button id="edit-post-button{{ post.id }}" class="edit-post-button btn btn-primary">Post</button> -->
+            {% endif %}
+            
+            <p class="post-content" id="post-content{{ post.id }}">{{ post.content }}</p>
+            <p class="post-timing" id="post-timing{{ post.id }}">{{ post.created_at }}</p>
 
             {% if user.is_authenticated %}
                 {% if not post.is_liked %}    

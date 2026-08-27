@@ -1,3 +1,4 @@
+import json
 from django.contrib.auth import authenticate, login, logout
 from django.db import IntegrityError
 from django.http import HttpResponse, HttpResponseRedirect, JsonResponse
@@ -239,3 +240,24 @@ def unlike(request, post_id):
         "error": "PUT request is requred."
     }, status=405)
 
+
+@csrf_exempt
+def edit(request, post_id):
+    if request.method == "PUT":
+        try:
+            post = Post.objects.get(user=request.user, pk=post_id)
+        except Post.DoesNotExist:
+            return JsonResponse({
+                "error": "Post not found."
+            }, status=404)
+
+        data = json.loads(request.body)
+        post.content = data["content"]
+        post.save()
+        
+        return HttpResponse(status=204)
+
+    else:
+        return JsonResponse({
+            "error": "PUT request is required."
+        }, status=405)

@@ -20,6 +20,28 @@ document.addEventListener('DOMContentLoaded', function() {
         button.addEventListener('click', handleUnlike);
     });
 
+    // // Selecting all the edit-post-area and edit-post-button 
+    // const editAreas = document.querySelectorAll('.edit-post-area');
+    // const editPostButtons = document.querySelectorAll('.edit-post-button');
+    
+    // // Disabling every edit-post-area
+    // editAreas.forEach(area => {
+    //     area.style.display = "none";
+    // });
+
+    // // Disabling evey edit-post-button 
+    // editPostButtons.forEach(button => {
+    //     button.style.display = "none";
+    // });
+
+
+    const editButtons = document.querySelectorAll('.edit-post');
+    editButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            editPost(button.dataset.postId);
+        });
+    });
+
 });
 
 
@@ -139,5 +161,70 @@ function unlike(postId) {
         else {
             console.log(response)
         }
+    })
+}
+
+
+function editPost(postId) {
+    console.log("Edit post button clicked")
+
+    const editButton = document.querySelector(`#edit-post${postId}`)
+    const postContent = document.querySelector(`#post-content${postId}`);
+    const postTime = document.querySelector(`#post-timing${postId}`);
+    const postLikes = document.querySelector(`#likes-count${postId}`);
+
+    editButton.style.display = "none"
+    postContent.style.display = "none"
+    postTime.style.display = "none"
+    postLikes.style.display = "none"
+
+    const postLikeButton = document.querySelector(`#like${postId}`);
+    if (postLikeButton) {
+        postLikeButton.style.display = "none"
+    }
+
+    const postUnlikeButton = document.querySelector(`#unlike${postId}`);
+    if (postUnlikeButton) {
+        postUnlikeButton.style.display = "none"
+    }
+
+    const newTextarea = `<textarea id="edit-content${postId}" class="post-content" name="content">${postContent.innerHTML}</textarea>`;
+    const postButton = `<button id="post-button${postId}" class="btn btn-primary">Post</button>`
+
+    postLikes.insertAdjacentHTML(
+        "afterend",
+        newTextarea + postButton
+    );
+
+    document.querySelector(`#post-button${postId}`).addEventListener('click', () => {
+        const newContent = document.querySelector(`#edit-content${postId}`).value;
+
+        fetch(`/edit/${postId}`, {
+            method: 'PUT',
+            body: JSON.stringify({
+                content: newContent
+            })
+        })
+        .then(response => {
+            if (response.ok) {
+                postContent.innerHTML = newContent;
+
+                document.querySelector(`#edit-content${postId}`).remove();                
+                document.querySelector(`#post-button${postId}`).remove();                
+
+                editButton.style.display = "block"
+                postContent.style.display = "block"
+                postTime.style.display = "block"
+                postLikes.style.display = "inline"
+
+                if (postLikeButton) {
+                    postLikeButton.style.display = "inline";
+                }
+
+                if (postUnlikeButton) {
+                    postUnlikeButton.style.display = "inline";
+                }
+            }
+        })
     })
 }

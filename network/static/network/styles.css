@@ -42,3 +42,14 @@ textarea {
     margin-top: 0px;
     font-size: 16px;
 }
+
+.edit-post {
+    background-color: rgba(173, 173, 173, 0.496);
+    padding: 0px 8px;
+    margin-bottom: 7px;
+    width: 44px;
+    border-radius: 15px;
+    font-weight: 500;
+    font-size: 16px;
+    cursor: pointer;
+}
