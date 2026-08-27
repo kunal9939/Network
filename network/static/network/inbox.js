@@ -212,7 +212,7 @@ function editPost(postId) {
                 document.querySelector(`#edit-content${postId}`).remove();                
                 document.querySelector(`#post-button${postId}`).remove();                
 
-                editButton.style.display = "block"
+                editButton.style.display = "inline"
                 postContent.style.display = "block"
                 postTime.style.display = "block"
                 postLikes.style.display = "inline"

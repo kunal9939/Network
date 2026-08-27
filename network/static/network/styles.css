@@ -36,18 +36,28 @@ textarea {
     margin: 0px;
 }
 
-.likes-count, .likes-text {
+.likes-text {
     display: inline-block;
-    margin-left: 3px;
+    margin-top: 2px;
+    font-size: 16px;
+    background-color: rgb(232, 16, 45);
+    color: white;
+    padding: 0px 8px;
+    border-radius: 15px;
+}
+
+.likes-count{
+    display: inline-block;
+    margin-left: 2;
     margin-top: 0px;
     font-size: 16px;
 }
 
 .edit-post {
+    display: inline-block;
     background-color: rgba(173, 173, 173, 0.496);
     padding: 0px 8px;
-    margin-bottom: 7px;
-    width: 44px;
+    margin-bottom: 7px;    
     border-radius: 15px;
     font-weight: 500;
     font-size: 16px;

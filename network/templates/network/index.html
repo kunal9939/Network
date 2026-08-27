@@ -56,7 +56,7 @@
                 <!-- <textarea id="edit-post-area{{ post.id }}" class="edit-post-area"></textarea> -->
                 <!-- <button id="edit-post-button{{ post.id }}" class="edit-post-button btn btn-primary">Post</button> -->
             {% endif %}
-            
+
             <p class="post-content" id="post-content{{ post.id }}">{{ post.content }}</p>
             <p class="post-timing" id="post-timing{{ post.id }}">{{ post.created_at }}</p>
 
@@ -80,7 +80,7 @@
                 {% endif %}
 
             {% else %}
-                <p class="likes-text">Likes: </p>
+                <p class="likes-text">Likes </p>
             {% endif %} 
 
             <p class="likes-count" id="likes-count{{ post.id }}">{{ post.likes }}</p>
