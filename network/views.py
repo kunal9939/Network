@@ -11,7 +11,31 @@ from django.core.paginator import Paginator
 
 from .models import User, Post, Follow, Likes
 
+# Helper functions
+def isLiked(request, posts):
+    # Don't understand 3
+    # Is there a Like object where the person is the current user and the post is the current post?
+    posts = posts.annotate(
+        is_liked=Exists(
+            Likes.objects.filter(
+                person=request.user,
+                post=OuterRef("pk")
+            )
+        )
+    )
 
+    return posts
+
+
+def paginate(request, posts):
+    paginator = Paginator(posts, 10)
+    page_number = request.GET.get("page", 1)
+
+    page_obj = paginator.get_page(page_number)
+    return page_obj
+
+
+# URL routes
 def index(request):
     return redirect("show_post")
 
@@ -86,22 +110,22 @@ def show_post(request):
     posts = Post.objects.all().order_by("-created_at").annotate(likes = Count("liked_by"))
 
     if request.user.is_authenticated:
-        posts = posts.annotate(
-            is_liked=Exists(
-                Likes.objects.filter(
-                    person=request.user,
-                    post=OuterRef("pk")
-                )
-            )
-        )
+        posts = isLiked(request, posts)
 
+    posts = paginate(request, posts)
     return render(request, "network/index.html", {
         "posts": posts
     })
 
 
 def show_profile(request, user_id):
-    user_profile = User.objects.get(pk=user_id)
+    try:
+        user_profile = User.objects.get(pk=user_id)
+    except User.DoesNotExist:
+        return render(request, "network/index.html", {
+            "no_user": True
+        })
+
     following = user_profile.following.count()
     follower = user_profile.follower.count()
     posts = Post.objects.filter(user=user_profile).order_by("-created_at").annotate(likes = Count("liked_by"))
@@ -111,15 +135,9 @@ def show_profile(request, user_id):
         if Follow.objects.filter(follower=request.user, following=user_profile).exists():
             followed = True
 
-        posts = posts.annotate(
-            is_liked=Exists(
-                Likes.objects.filter(
-                    person=request.user,
-                    post=OuterRef("pk")
-                )
-            )
-        )
+        posts = isLiked(request, posts)
 
+    posts = paginate(request, posts)
     return render(request, "network/index.html", {
         "user_profile": user_profile,
         "following": following,
@@ -129,6 +147,7 @@ def show_profile(request, user_id):
     })
 
 
+# All the new learnings are in this function.
 def following(request):
     # Don't understand 1
     # So it gives us the IDs of all users the current user follows.
@@ -144,17 +163,8 @@ def following(request):
     ).order_by("-created_at")
 
     posts = posts.annotate(likes=Count("liked_by"))
-
-    # Don't understand 3
-    # Is there a Like object where the person is the current user and the post is the current post?
-    posts = posts.annotate(
-        is_liked=Exists(
-            Likes.objects.filter(
-                person=request.user,
-                post=OuterRef("pk")
-            )
-        )
-    )
+    posts = isLiked(request, posts)
+    posts = paginate(request, posts)
 
     return render(request, "network/index.html", {
         "posts": posts,
