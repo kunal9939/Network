@@ -1,0 +1,74 @@
+.heading {
+    margin-left: 8px;
+    display: inline;
+}
+
+.new-post, .show-post {
+    display: block;
+    margin: 8px;
+    padding: 12px;
+    border-width: 2px;
+    border-color: rgb(192, 192, 192);
+    border-style: solid;
+    border-radius: 5px;
+}
+
+textarea {
+    display: block;
+    padding-left: 4px;
+    margin-bottom: 5px;
+    width: 100%;
+    height: 90px;
+    border-radius: 5px;
+    background-color: rgb(245, 245, 245);
+}
+
+.post-content, .post-timing {
+    margin-bottom: 3px;
+    margin-top: 5px;
+}
+
+.post-timing {
+    font-size: 14px;
+    color: rgb(107, 107, 107);
+}
+
+.like-button, .unlike-button {
+    margin-top: 3px;
+    padding: 0px 10px;
+}
+
+.heart {
+    font-size: 24px;
+    margin: 0px;
+}
+
+.likes-text {
+    display: inline;
+    margin-top: 2px;
+    margin-bottom: 4px;
+    font-size: 16px;
+    background-color: rgb(232, 16, 45);
+    color: white;
+    padding: 0px 6px 3px 9px;
+    border-radius: 15px;
+    vertical-align: middle;
+}
+
+.likes-count{
+    display: inline;
+    margin-left: 2px;
+    margin-bottom: 0px;
+    font-size: 16px;
+    vertical-align: middle;
+}
+
+.edit-post {
+    display: inline;
+    background-color: rgba(173, 173, 173, 0.496);
+    padding: 0px 9px 2px 9px;
+    border-radius: 15px;
+    font-weight: 500;
+    font-size: 16px;
+    cursor: pointer;
+}

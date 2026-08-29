@@ -1,0 +1,141 @@
+{% extends "network/layout.html" %}
+
+{% block body %}
+
+    {% if user_profile %}
+
+        <div class="show-post">
+            <h3>{{ user_profile.username }}</h3>
+            <h6>Follower: <span id="follower">{{ follower }}</span></h6>
+            <h6>Following: <span id="following">{{ following }}</span></h6>
+            {% if user.is_authenticated and user_profile.username != user.username %}
+                {% if not followed %}    
+                    <button 
+                        id="follow" 
+                        class="btn btn-outline-primary"
+                        data-user-id = "{{ user_profile.id }}"
+                        >
+                        Follow
+                    </button>
+                {% else %}
+                    <button 
+                        id="unfollow" 
+                        class="btn btn-primary"
+                        data-user-id = "{{ user_profile.id }}"
+                        >
+                        Unfollow
+                    </button>
+                {% endif %}
+            {% endif %}  
+        </div>
+
+    {% elif user.is_authenticated %}
+        {% if no_user %}
+            <h2>User Not Found.</h2>
+        {% elif following_page %}
+            <h3 class="heading">Following</h3>
+        {% else %}
+            <h3 class="heading">Home</h3>
+        {% endif %}
+        
+        <form class="new-post" action="{% url 'new_post' %}" method="post">
+            {% csrf_token %}
+            <h5>New Post</h5>
+            <textarea name="content" placeholder="What's in your mood today?"></textarea>
+            <button class="btn btn-primary">Post</button>
+        </form>
+        
+    {% endif %}
+
+
+    {% for post in posts %}
+        <div class="show-post">
+            <a href="{% url 'show_profile' post.user.id %}"><h5>{{ post.user.username }}</h5></a>
+            
+            {% if post.user.username == user.username %}
+                <p 
+                    class="edit-post" 
+                    id="edit-post{{ post.id }}"
+                    data-post-id = "{{ post.id }}"
+                    >
+                    Edit
+                </p>
+            {% endif %}
+
+            <p class="post-content" id="post-content{{ post.id }}">{{ post.content }}</p>
+            <p class="post-timing" id="post-timing{{ post.id }}">{{ post.created_at }}</p>
+
+            {% if user.is_authenticated %}
+                {% if not post.is_liked %}    
+                    <button 
+                        id="like{{ post.id }}" 
+                        class="like-button btn btn-outline-danger"
+                        data-post-id = "{{ post.id }}"
+                        >
+                        <p class="heart">&#9825;</p>
+                    </button>
+                {% else %}
+                    <button 
+                        id="unlike{{ post.id }}" 
+                        class="unlike-button btn btn-danger"
+                        data-post-id = "{{ post.id }}"
+                        >
+                        <p class="heart">&#9825;</p>
+                    </button>
+                {% endif %}
+
+            {% else %}
+                <p class="likes-text">Likes </p>
+            {% endif %} 
+
+            <p class="likes-count" id="likes-count{{ post.id }}">{{ post.likes }}</p>
+        </div>
+    {% endfor %}
+
+
+    <nav aria-label="...">
+        <ul class="pagination justify-content-center">
+
+            {% if posts.has_previous %}
+                <li class="page-item">
+                    <a href="?page=1" class="page-link">&laquo;&laquo; First</a>
+                </li>
+                <li class="page-item">
+                    <a href="?page={{ posts.previous_page_number }}" class="page-link">&laquo; Prev</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">&laquo;&laquo; First</span>
+                </li>
+                <li class="page-item disabled">
+                    <span class="page-link">&laquo; Prev</span>
+                </li>
+            {% endif %}
+            
+            {% if not no_user %}
+                <li class="page-item active" aria-current="page">
+                    <span class="page-link">{{ posts.number }}</span>
+                </li>
+            {% endif %}
+
+            {% if posts.has_next %}
+                <li class="page-item">
+                    <a href="?page={{ posts.next_page_number}}" class="page-link">Next &raquo;</a>
+                </li>
+                <li class="page-item">
+                    <a href="?page={{ posts.paginator.num_pages }}" class="page-link">Last &raquo;&raquo;</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">Next &raquo;</span>
+                </li>
+                <li class="page-item disabled">
+                    <span class="page-link">Last &raquo;&raquo;</span>
+                </li>
+                
+            {% endif %}
+            
+        </ul>
+    </nav>
+  
+{% endblock %}
