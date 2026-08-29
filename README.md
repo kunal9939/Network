@@ -1,10 +1,15 @@
-# CS50W Network
+# Network
 
 A full-stack social networking web application built as part of Harvard's CS50W (Web Programming with Python and JavaScript).
 
 The project implements the core functionality of a social media platform, including user authentication, creating and editing posts, following users, liking posts, profile pages, and server-side pagination.
 
 ---
+
+## 🎥 Demo
+
+[![Network Project Demo]](https://www.youtube.com/watch?v=_j1AHzhlJac)
+
 
 ## Features
 
