@@ -62,7 +62,7 @@ The project implements the core functionality of a social media platform, includ
 
 ### User Profile
 
-![Profile Page](Screenshots/profile_page.png)
+![User Profile](Screenshots/user_profile.png)
 
 ---
 
