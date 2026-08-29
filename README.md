@@ -1,4 +1,4 @@
-# CS50W Network
+# Network
 
 A full-stack social networking web application built as part of Harvard's CS50W (Web Programming with Python and JavaScript).
 
