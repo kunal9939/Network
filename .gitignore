@@ -23,3 +23,5 @@ media/
 # OS Files
 .DS_Store
 Thumbs.db
+
+.ruff_cache/
