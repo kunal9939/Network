@@ -1,4 +1,3 @@
-
 from django.urls import path
 
 from . import views
@@ -13,12 +12,10 @@ urlpatterns = [
     path("show_profile<int:user_id>", views.show_profile, name="show_profile"),
     path("following", views.following, name="following"),
 
-
     # API routes
     path("follow/<int:user_id>", views.follow, name="follow"),
-    path("unfollow/<int:user_id>", views.unfollow, name="like"),
+    path("unfollow/<int:user_id>", views.unfollow, name="unfollow"),
     path("like/<int:post_id>", views.like, name="like"),
     path("unlike/<int:post_id>", views.unlike, name="unlike"),
     path("edit/<int:post_id>", views.edit, name="edit"),
-
 ]
